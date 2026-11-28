@@ -1,4 +1,5 @@
 const analitica = require("./analitica");
+const optimizada=require("./optimizadas");
 const {generarVentas} = require("./generador");
 
 const muestra = [100, 1000, 10000, 100000];
@@ -88,10 +89,10 @@ for (const n of muestraClientes){
     analitica.clientesRecurrentes(lote);
     console.timeEnd(`clientesRecurrentes`);
     console.time(`clientesRecurrentesSet`);
-    analitica.clientesRecurrentesSet(lote);
+    optimizada.clientesRecurrentesSet(lote);
     console.timeEnd(`clientesRecurrentesSet`);
     console.time(`comprasPorCliente`);
-    analitica.comprasPorCliente(lote);
+    optimizada.comprasPorCliente(lote);
     console.timeEnd(`comprasPorCliente`);
     
 }

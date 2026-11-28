@@ -246,9 +246,9 @@ n=10
 | **`i = 3`**  | `"C01"`     | `j = 4`      | `"C04"`     | No        | —       | `["C01"]`             | `1` (`10`)   |
 | **`i = 4`**  | `"C04"`     | *(Fin)*      | —           | —         | —       | `["C01"]`             | `0` (`10`)   |
 
-**Generalización Matemática***
-**Total con 5 ventas:** 4 + 3 + 2 + 1 + 0 = 10 comparaciones
-**Fórmula para `n` ventas:** (n*(n - 1)) /2, lo que corresponde a una complejidad cuadrática O(n^2).
+**Generalización Matemática**
+* **Total con 5 ventas:** 4 + 3 + 2 + 1 + 0 = 10 comparaciones
+* **Fórmula para `n` ventas:** (n*(n - 1)) /2, lo que corresponde a una complejidad cuadrática O(n^2).
 
 ### Punto 4: tiempo de ejecucion
 
@@ -265,16 +265,16 @@ El tiempo sigue como indica la complejidad un comportamiento cuadratico, es deci
 ### Punto 5: estimaciones con 100.000 y 1.000.000 ventas
  
  **Con 100.000 ventas** 
-   -(100.000 / 16.000 = 6,25) el lote es 6,25 veces mas grande que 16.000 ventas
-   -(6,25^2=39,06) por tanto el tiempo de 16.000 se debe multiplicar por 39,06
-   -(0,782s * 39,06 =30,5 s) pase el tiempo a segundos y dio como resultado 30,5 segundos para el lote de 100.000 ventas
-   -tiempo real de ejecucion: n=100000: 1:04.116 (m:ss.mmm) se explica por includes
+   * (100.000 / 16.000 = 6,25) el lote es 6,25 veces mas grande que 16.000 ventas
+   * (6,25^2=39,06) por tanto el tiempo de 16.000 se debe multiplicar por 39,06
+   * (0,782s * 39,06 =30,5 s) pase el tiempo a segundos y dio como resultado 30,5 segundos para el lote de 100.000 ventas
+   * tiempo real de ejecucion: n=100000: 1:04.116 (m:ss.mmm) se explica por includes
 
  
  **Con 1.000.000 ventas** 
-   -(1.000.000 / 100.000 = 10) el lote es 10 veces mas grande que 100.000 ventas
-   -(10^2=100) por tanto el tiempo de 100.000 se debe multiplicar por 10
-   -(30,5s * 100 =3.050s aprox 50,8 minutos) se demora casi un hora calculando el lote de 1.000.000
+   * (1.000.000 / 100.000 = 10) el lote es 10 veces mas grande que 100.000 ventas
+   * (10^2=100) por tanto el tiempo de 100.000 se debe multiplicar por 10
+   * (30,5s * 100 =3.050s aprox 50,8 minutos) se demora casi un hora calculando el lote de 1.000.000
 
 ### Punto 6: costo oculto de includes
 Dentro de los dos ciclos anidados O(n^2), la función ejecuta `!recurrentes.includes(ventas[i].cliente)` cada vez que encuentra una coincidencia. El método `.includes()` realiza una búsqueda secuencial recorriendo el arreglo `recurrentes` elemento por elemento. En un escenario donde existan miles de clientes distintos recurrentes, esa búsqueda interna añade un tercer recorrido lineal O(n) dentro de los dos ciclos, llevando la complejidad del peor caso hasta O(n^3).
@@ -484,3 +484,34 @@ Coincidencia 100.000 días: OK -> { inicio: 40829, total: 5259 }
 | **`mejorSemanaBruta(dias, k)`**        | Fuerza bruta (ciclos anidados) | **O(n\k)** | **O(1)** | Evalúa cada uno de los $n - k + 1$ bloques posibles recalculando desde cero las k sumas internas en cada desplazamiento. Solo usa variables escalares. |
 | **`mejorSemana(dias, k)`**             | Ventana deslizante de tamaño fijo | **O(n)** | **O(1)** | Calcula la suma inicial de los primeros k elementos (O(k)) y desliza la ventana hasta el final en un único recorrido (O(n - k)), actualizando el total en O(1). |
 | **`parMasCercano(catalogo, presupuesto)`** | Ordenamiento + Dos punteros | **O(n\log n)** | **O(n)** | Ordenar una copia del arreglo con `.sort()` cuesta O(n \log n) y crea una copia de tamaño n en memoria; posteriormente, el recorrido convergente de los punteros `izq` y `der` toma O(n). |
+
+---
+
+## Reto 12: Analítica Café Origen
+
+### Punto 6: Evolución del Producto 
+
+1. **Etapa 1 — La Base (`v0.1` | MiniRetos 1 a 4):**
+   Se estructuró el modelo de datos comercial (`src/datos.js`), se auditaron casos borde (espacios laterales, mayúsculas/minúsculas y cantidades en cero), se implementaron los indicadores base con ciclos y métodos funcionales (`src/analitica.js`) y se construyó el primer informe ejecutivo formateado en consola (`src/reporte.js`).
+2. **Etapa 2 — La Evidencia (`v0.2` | MiniRetos 5 a 8):**
+   Se instrumentaron las funciones para contar operaciones reales, se clasificaron por complejidad temporal y espacial ($O(1)$, $O(n)$, $O(n^2)$), se construyó el generador de datos sintéticos (`src/generador.js`) y se detectó el cuello de botella crítico en `clientesRecurrentes` ($O(n^2)$ / peor caso $O(n^3)$ con `.includes()`), además de evaluar el impacto en memoria de los encadenamientos de métodos.
+3. **Etapa 3 — La Estrategia y Lanzamiento (`v1.0` | MiniRetos 9 a 12):**
+   Se aislaron las soluciones optimizadas en `src/optimizadas.js` reemplazando búsquedas exhaustivas por estructuras *hash* (`Set` y `Map`), ventana deslizante y dos punteros, reduciendo el tiempo de ejecución con `100.000` ventas de **`64,12 s` (`v0.1`) a `111,85 ms` (`v1.0`)** y empaquetando el motor final listo para producción.
+
+#### Resumen de Construcción por MiniReto y Estrategias de Optimización
+
+| MiniReto | Qué se construyó | Problema resuelto / Cuello de botella | Estrategia de resolución y complejidad |
+| :--- | :--- | :--- | :--- |
+| **1. Primer tueste** | `src/datos.js`, `src/explorar.js`, diccionario de datos y casos borde. | Datos crudos con ciudades inconsistentes (`"medellín"`, `"Bogotá "`) y ventas con `cantidad: 0`. | Auditoría inicial por índice ($O(1)$) y reglas de normalización (`.trim().toLowerCase()`). |
+| **2. Los números del día** | Indicadores imperativos en `src/analitica.js` (`totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`). | División por cero (`NaN`) en días sin ventas válidas y comparación de objetos completos. | Recorrido único `for...of` ($O(n)$ tiempo, $O(1)$ espacio) con cláusula de guarda `validas === 0`. |
+| **3. Del ciclo al método** | Versiones funcionales (`totalVendidoM`, `totalPorCiudad`, `unidadesPorProducto`, `topProductosPorValor`) y `src/verificar.js`. | Necesidad de agrupar categorías dinámicas y ordenar rankings sin mutar `ventas`. | Acumulación en diccionario `{}` en una pasada ($O(n)$) + `Object.entries().sort().slice()` ($O(n \log n)$). |
+| **4. Analítica: el primer reporte** | `src/reporte.js` (`v0.1`), `ventasDelDia` y bitácora de incidentes. | Duplicación de `"Bogotá"` y caída por `NaN` en fechas sin movimiento. | Formateo monetario (`toLocaleString("es-CO")`), alineación con `.padEnd()`/`.padStart()` y pruebas de regresión. |
+| **5. ¿Cuánto cuesta cada reporte?** | Instrumentación de operaciones (`medir.js`) y `primeraVenta`. | Desconocimiento del costo real de operaciones al escalar `n` de `100` a `100.000`. | Conteo empírico de visitas/comparaciones y clasificación asintótica Big O ($O(1)$ vs. $O(n)$). |
+| **6. El reporte se volvió lento** | `src/generador.js`, `clientesRecurrentes` y pruebas de estrés hasta `100.000` ventas. | Explosión de tiempo (`64,12 s` en `100k` ventas) por ciclos anidados + `.includes()`. | Diagnóstico de complejidad cuadrática $O(n^2)$ / peor caso $O(n^3)$ y proyección de riesgo a 1 millón de ventas. |
+| **7. Tiempo, memoria y cadena de métodos** | Comparación `totalCiudadCadena` vs. `totalCiudadUnaPasada` y tabla espacial. | Creación de 3 arreglos intermedios innecesarios al encadenar `.map().filter().map().reduce()`. | Consolidación en una sola pasada `for...of`: mantiene $O(n)$ en tiempo y baja memoria de $O(n)$ a **$O(1)$**. |
+| **8. Consolidación de evidencia (`v0.2`)** | `RENDIMIENTO.md` con inventario, proyecciones a `1.000.000` y plan de optimización. | Priorización de riesgos de CPU y RAM antes de refactorizar el motor. | Matriz de riesgo técnico y diseño previo de mapa de frecuencias antes de tocar código productivo. |
+| **9. Clientes recurrentes en tiempo lineal** | `clientesRecurrentesSet` y `comprasPorCliente` en `src/optimizadas.js`. | Eliminar el bloqueo de `48-64 s` en `100.000` ventas exigido por el marketplace (`< 1 s`). | **Patrón de duplicados (`Set`) y conteo de frecuencias (`Map`)**: búsquedas en $O(1)$ promedio, bajando a **$O(n)$** (`~15-18 ms`). |
+| **10. Combos de regalo y frecuencia** | `comboRegaloMap`, `productoEstrellaPorCiudad` y `primerClienteUnico`. | Búsqueda de parejas exactas ($O(n^2)$) y rankings por ciudad sin múltiples barridos. | **Patrón de complemento (`Map`)** para suma exacta en **$O(n)$**, **`Map` anidado** por ciudad ($O(n)$) y doble barrido lineal ($O(n)$). |
+| **11. La mejor racha y presupuesto exacto** | `mejorSemana` (ventana deslizante) y `parMasCercano` (dos punteros). | Recálculo repetido de sumas semanales ($O(n \cdot k)$) y búsqueda de pareja óptima bajo tope de presupuesto. | **Ventana deslizante de tamaño fijo** ($O(n)$ tiempo, $O(1)$ espacio) y **ordenamiento + dos punteros convergentes** ($O(n \log n)$). |
+| **12. Analítica Café Origen `v1.0`** | Integración CLI en `src/reporte.js` (`process.argv`), `RENDIMIENTO.md` final, `README.md` y lanzamiento `v1.0`. | Unificar datos reales y sintéticos en un solo comando sin ninguna función $O(n^2)$ activa. | Arquitectura modular (`analitica.js` + `optimizadas.js`), `totalesPorDia` ($O(n + d \log d)$) y ejecución completa de `100k` ventas en **`111,85 ms`**. |
+

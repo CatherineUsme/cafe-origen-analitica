@@ -23,8 +23,7 @@ Todas las mediciones experimentales de esta tabla se ejecutaron sobre un lote si
 | `totalCiudadUnaPasada` | Calcula el total de una ciudad en un solo recorrido. | O(n) (1n) | O(1) | Un único ciclo `for...of` normaliza al vuelo y acumula en una variable numérica `total`, creando 0 arreglos nuevos. | 0.585 ms |
 | `clientesRecurrentes` | Identifica clientes que realizaro más de una compra en el historial | O(n^2) peor caso O(n^3) | O(n) | Dos ciclos `for` anidados comparan parejas. Además, !recurrentes.includes(...) realiza una búsqueda lineal interna en cada coincidencia (peor caso O(n^3)) | 310.248 ms |
  
-
-
+---
 ## 2. Proyección de Rendimiento a `1.000.000` de Ventas
 
 Al escalar de 10.000 a 1.000.000 de registros, el tamaño de entrada n se multiplica por 100.
@@ -48,7 +47,7 @@ Las proyecciones se calculan aplicando la tasa de crecimiento asintótica corres
 | `totalCiudadUnaPasada`| O(n) (1n)            | `0.585 ms`                    | `~58.5 ms` (`0.059 s`)                 |
 | `clientesRecurrentes` | O(n^2) peor caso $O(n^3)| `310.248 ms`                  | `~3.102.480 ms` (`~51.7 minutos`) Factor=100^2=10.000  |
 
-
+---
 ## 3. Riesgos (De Mayor a Menor Riesgo al Crecer los Datos)
 
 Para priorizar qué funciones representan una amenaza para la plataforma del marketplace al escalar el volumen de ventas, se utilizó un criterio combinado de complejidad temporal y espacial: primero el impacto en tiempo de ejecución (CPU) para evitar bloqueos del servidor, y segundo el consumo de memoria RAM adicional, dado que el entorno opera con memoria limitada.
@@ -75,7 +74,7 @@ Para priorizar qué funciones representan una amenaza para la plataforma del mar
    Realizan un único recorrido lineal utilizando únicamente variables escalares o una sola referencia de objeto.
 7. `totalVendido(ventas)`, `totalVendidoM(ventas)`, `unidadesVendidasM(ventas)` y `ventasDelDia(ventas, fecha)` — Tiempo: O(n) | Espacio: O(1)
    Son las funciones más livianas del motor (`0.26 ms` a `0.36 ms` en `10.000` ventas); procesan millones de registros en milisegundos sin reservar estructuras auxiliares en memoria.
-
+---
 
 ## 4. Plan de Optimización (Función de Mayor Riesgo: `clientesRecurrentes`)
 
@@ -91,4 +90,43 @@ Para reducir `clientesRecurrentes(ventas)` de O(n^2) / O(n^3) a O(n) (pasando de
   1. Registro de frecuencia por cliente en O(1): En una sola pasada se anota cada `v.cliente` como clave única del objeto y se incrementa su contador de compras (`conteoClientes[v.cliente] = (conteoClientes[v.cliente] || 0) + 1`). Al ser claves únicas de un objeto, se eliminan automáticamente los duplicados y se evita cualquier búsqueda con `.includes()`.
   2. Extracción final lineal: Al terminar el recorrido único, se convierte el objeto con `Object.entries(conteoClientes)`, se filtran las parejas cuyo contador sea mayor a `1` (`([, compras]) => compras > 1`) y se extraen únicamente los códigos de cliente con `.map(([cliente]) => cliente)`.
 
-  ## Observaciones
+## Observaciones
+  No hubo observaciones por parte del compañero Felipe
+
+---
+
+## 5. Comparación de Rendimiento: Reporte v0.1 vs. v1.0
+
+Para evaluar el impacto de las optimizaciones implementadas en el motor (`src/optimizadas.js` + `src/analitica.js`), se comparó el tiempo total de ejecución del reporte completo en dos escenarios de carga generados por `src/generador.js`: **`10.000`** y **`100.000`** transacciones.
+
+* **Reporte v0.1:** Utilizaba los indicadores iniciales junto con la versión de fuerza bruta `clientesRecurrentes` ($O(n^2)$ / peor caso $O(n^3)$ con `.includes()`) y recorridos encadenados (`totalCiudadCadena`).
+* **Reporte v1.0:** Integra los 9 bloques del informe ejecutivo (resumen general, ventas por ciudad, unidades por producto, top 3 por valor, clientes recurrentes con `Set`, producto estrella por ciudad con `Map` anidado, combos de regalo con `Map` y dos punteros, cliente único para cupón y mejor semana con ventana deslizante).
+
+| Volumen de ventas ($n$) | Reporte v0.1 (sin optimizar)  | Reporte v1.0 (optimizado) | Mejora de velocidad | Estado frente al límite (`< 5 s`) |
+| :---------------------- | :---------------------------- | :------------------------ | :------------------ | :-------------------------------- |
+| **`12` ventas (Día 1)** | `~18 ms`                      | `23.864 ms` (9 secciones) | — *(Línea base)*    | Cumple (`0,024 s`)                |
+| **`10.000` ventas**     | `~383.5 ms` (~`0,38 s`)       | `34.174 ms` (~`0,034 s`)  | `~11.2x` más rápido | Cumple (`0,034 s`)                |
+| **`100.000` ventas**    | `64.116 ms` (1 min 04,12 s)   | `111.845 ms` (~`0,112 s`) | `~573x` más rápido  | Cumple (`0,112 s`)                |
+
+### Análisis de la mejora
+* Con **`100.000` ventas**, la versión `v0.1` superaba el minuto de procesamiento (`64,12 s`) debido a las comparaciones cuadráticas de clientes recurrentes, incumpliendo el acuerdo de nivel de servicio del marketplace (`< 5 s`).
+* La versión **`v1.0`** procesa las mismas **`100.000` ventas** y calcula el doble de indicadores en **`111,85 ms` (`0,11 segundos`)**, reduciendo el tiempo en un **99,8 %** y garantizando escalabilidad lineal/cuasi-lineal.
+
+---
+
+## 6. Complejidad de las Funciones Nuevas Incorporadas (`src/optimizadas.js` y `v1.0`)
+
+En el reporte final **`v1.0`** no se ejecuta ninguna función de complejidad $O(n^2)$. Todas las funcionalidades agregadas operan en tiempo lineal $O(n)$ o cuasi-lineal $O(n \log n)$:
+
+| Función | Módulo | Técnica / Estructura | C. Temporal | C. Espacial | Estado en `v1.0` | Justificación Técnica |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `clientesRecurrentesSet(ventas)` | `optimizadas.js` | Dos conjuntos (`Set`: `vistos` y `recurrentes`) | **$O(n)$** | **$O(n)$** | ✅ **Activa** | Recorre las $n$ ventas una sola vez; `.has()` y `.add()` operan en $O(1)$ promedio. |
+| `comprasPorCliente(ventas)` | `optimizadas.js` | Mapa de frecuencias (`Map`) | **$O(n)$** | **$O(n)$** | ✅ Disponible | Cuenta frecuencias por cliente en una pasada $O(n)$ y filtra los que tienen `> 1` compra. |
+| `comboRegaloMap(catalogo, valor)` | `optimizadas.js` | Búsqueda de complemento con `Map` | **$O(n)$** | **$O(n)$** | ✅ **Activa** | Recorre el catálogo una sola vez verificando `vistos.has(valor - p.precio)` en $O(1)$ promedio. |
+| `productoEstrellaPorCiudad(ventas)` | `optimizadas.js` | `Map` anidado (`ciudad -> Map(producto -> conteo)`) | **$O(n)$** | **$O(n)$** | ✅ **Activa** | Agrupa por ciudad normalizada y cuenta apariciones por producto en una sola pasada lineal $O(n)$. |
+| `primerClienteUnico(ventas)` | `optimizadas.js` | Mapa de frecuencias (`Map`) + doble barrido | **$O(n)$** | **$O(n)$** | ✅ **Activa** | Primer ciclo $O(n)$ cuenta compras; segundo ciclo $O(n)$ consulta `conteo.get(v.cliente) === 1` en $O(1)$. |
+| `mejorSemana(dias, k)` | `optimizadas.js` | Ventana deslizante de tamaño fijo | **$O(n)$** | **$O(1)$** | ✅ **Activa** | Calcula la suma inicial de $k$ días y desliza en $O(1)$ por paso (`+ dias[i] - dias[i - k]`). |
+| `parMasCercano(catalogo, presupuesto)` | `optimizadas.js` | Ordenamiento (`.sort()`) + Dos punteros | **$O(n \log n)$** | **$O(n)$** | ✅ **Activa** | Ordena una copia del catálogo en $O(n \log n)$ y converge con punteros `izq` y `der` en $O(n)$. |
+| `totalesPorDia(ventas)` | `optimizadas.js` | Agrupación con `Map` + ordenamiento cronológico | **$O(n + d \log d)$** | **$O(d)$** | ✅ **Activa** | Agrupa ingresos por fecha en $O(n)$ y ordena los $d$ días únicos ($d \le n$) en $O(d \log d)$. |
+| `comboRegalo(catalogo, valor)` | `optimizadas.js` | Fuerza bruta (ciclos anidados) | $O(n^2)$ | $O(1)$ | ❌ Reemplazada | Conservada solo como referencia histórica/de verificación; sustituida por `comboRegaloMap`. |
+| `mejorSemanaBruta(dias, k)` | `optimizadas.js` | Fuerza bruta (ciclos anidados) | $O(n \cdot k)$ | $O(1)$ | ❌ Reemplazada | Conservada solo como referencia de verificación; sustituida por `mejorSemana`. |
