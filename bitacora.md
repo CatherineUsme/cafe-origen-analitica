@@ -1,6 +1,6 @@
-# Semana 1 
+# Semana 1: Café Origen
 
-## Reto 1: primer tueste
+## Reto 1: Primer tueste
 
 ### Punto 5: Diccionario de Datos (`ventas`)
 
@@ -191,7 +191,7 @@
 
 ## Reto 5: ¿cuanto cuesta cada reporte?
 
-### Punto 3: predicciones
+### Punto 3: Predicciones
 n=10
 * **totalVendido** serian 10 operaciones porque solo hay visitas
 * **ventaMayor** serian 20 operaciones, hay una visita mas una comparacion
